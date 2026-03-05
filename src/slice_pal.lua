@@ -4,33 +4,88 @@
 
 ------------------Dialogs Start------------------
 
-local sp_dialog = Dialog("Slice Pal")
-sp_dialog
-    :button { id="refresh", text="Refresh", onclick=function() spRefresh() end }
-    :button { id="close", text="Close", onclick=function() sp_dialog:close() end }
+local sp_dialog
+local sp_dialog_visible = false
 
 ------------------Dialogs End------------------
 
-function spRefresh()
+function centerCanvasOnSlice(slice)
+    if not slice or not slice.bounds then return end
+    
+    -- Calculate the center point of the slice
+    local centerX = slice.bounds.x + (slice.bounds.width / 2)
+    local centerY = slice.bounds.y + (slice.bounds.height / 2)
+    
+    -- Pan the editor view to the center of the slice
+    app.editor.scroll = {x=centerX, y=centerY}
+end
+
+function populateSliceContent(dialog)
     local sprite = app.activeSprite
-    if not sprite then return end
-
-    local slice_list = {}
-    for i, slice in ipairs(sprite.slices) do
-        table.insert(slice_list, slice.name)
+    
+    -- Add slice information and center buttons
+    if sprite and #sprite.slices > 0 then
+        for i, slice in ipairs(sprite.slices) do
+            -- Format slice info: name (x:val, y:val, widthxheight)
+            local info = string.format("%s (x:%d, y:%d, %dx%d)", 
+                slice.name, slice.bounds.x, slice.bounds.y, 
+                slice.bounds.width, slice.bounds.height)
+            
+            dialog:label { text=info }
+            dialog:button { text="Center", onclick=function() centerCanvasOnSlice(slice) end }
+            dialog:newrow {}
+        end
+    else
+        dialog:label { text="No slices in active sprite" }
+        dialog:newrow {}
     end
+end
 
-    -- For demonstration, we just print the slice names to the console.
-    print("Slices in the active sprite:")
-    for i, name in ipairs(slice_list) do
-        print(i .. ": " .. name)
+function spRefresh()
+    -- Close the existing dialog if it's open
+    if sp_dialog then
+        sp_dialog:close()
     end
+    
+    -- Create a fresh dialog
+    sp_dialog = Dialog{
+        title="Slice Pal"
+    }
+    
+    -- Add refresh and close buttons at top
+    sp_dialog:button { id="refresh", text="Refresh", onclick=function() spRefresh() end }
+    sp_dialog:button { id="close", text="Close", onclick=function() 
+        sp_dialog:close()
+        sp_dialog_visible = false
+    end }
+    sp_dialog:separator {}
+    
+    populateSliceContent(sp_dialog)
+    
+    -- Calculate dynamic position based on window size
+    local dialogWidth = 270
+    local dialogHeight = app.window.height * 0.75
+    local margin = 20
+    local xPos = app.window.width - dialogWidth - margin
+    local yPos = 0
+    
+    sp_dialog:show{ 
+        wait=false,
+        autoscrollbars=true,
+        bounds=Rectangle(xPos, yPos, dialogWidth, dialogHeight)
+    }
+    sp_dialog_visible = true
+end
+
+function initialize_slices()
+    -- Populate the dialog when it opens
+    spRefresh()
 end
 
 local func = {}
 
 function func.open(plugin)
-    sp_dialog:show()
+    initialize_slices()
 end
 
 function func.refresh()
