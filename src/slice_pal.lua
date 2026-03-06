@@ -32,7 +32,7 @@ function populateSliceContent(dialog)
                 slice.bounds.width, slice.bounds.height)
             
             dialog:label { text=info }
-            dialog:button { text="Center", onclick=function() centerCanvasOnSlice(slice) end }
+            dialog:button { text="View", onclick=function() centerCanvasOnSlice(slice) end }
             dialog:newrow {}
         end
     else
