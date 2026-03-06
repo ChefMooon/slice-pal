@@ -9,6 +9,8 @@ local sp_dialog_visible = false
 
 ------------------Dialogs End------------------
 
+local util = require("util")
+
 function centerCanvasOnSlice(slice)
     if not slice or not slice.bounds then return end
     
@@ -26,12 +28,33 @@ function populateSliceContent(dialog)
     -- Add slice information and center buttons
     if sprite and #sprite.slices > 0 then
         for i, slice in ipairs(sprite.slices) do
-            -- Format slice info: name (x:val, y:val, widthxheight)
-            local info = string.format("%d. %s (x:%d, y:%d, %dx%d)", 
-                i, slice.name, slice.bounds.x, slice.bounds.y, 
+            -- Parse slice data using helper method
+            local parsedData = util.parse_slice_data(slice.data)
+            local folder = ""
+            
+            -- Extract folder from parsed data
+            if type(parsedData) == "table" then
+                folder = parsedData.folder or ""
+            elseif type(parsedData) == "string" then
+                folder = parsedData
+            end
+            
+            local displayName = slice.name
+            if folder ~= "" then
+                displayName = folder .. "/" .. slice.name
+            end
+            
+            -- Format name on first line
+            local nameInfo = string.format("%d. %s", i, displayName)
+            
+            -- Format bounds on second line
+            local boundsInfo = string.format("(x:%d, y:%d, %dx%d)", 
+                slice.bounds.x, slice.bounds.y, 
                 slice.bounds.width, slice.bounds.height)
             
-            dialog:label { text=info }
+            dialog:label { text=nameInfo }
+            dialog:newrow {}
+            dialog:label { text=boundsInfo }
             dialog:button { text="View", onclick=function() centerCanvasOnSlice(slice) end }
             dialog:newrow {}
         end
