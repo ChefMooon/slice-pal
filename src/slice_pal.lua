@@ -31,10 +31,13 @@ function populateSliceContent(dialog)
             -- Parse slice data using helper method
             local parsedData = util.parse_slice_data(slice.data)
             local folder = ""
+            local export = true  -- Default to true
             
-            -- Extract folder from parsed data
+            -- Extract folder and export status from parsed data
             if type(parsedData) == "table" then
                 folder = parsedData.folder or ""
+                export = parsedData.export
+                if export == nil then export = true end
             elseif type(parsedData) == "string" then
                 folder = parsedData
             end
@@ -44,8 +47,11 @@ function populateSliceContent(dialog)
                 displayName = folder .. "/" .. slice.name
             end
             
-            -- Format name on first line
-            local nameInfo = string.format("%d. %s", i, displayName)
+            -- Add export status indicator (only show if not exporting)
+            local exportStatus = (not export) and "[NO EXPORT] " or ""
+            
+            -- Format name on first line with export status
+            local nameInfo = string.format("%d. %s %s", i, displayName, exportStatus)
             
             -- Format bounds on second line
             local boundsInfo = string.format("(x:%d, y:%d, %dx%d)", 
