@@ -27,8 +27,8 @@ function populateSliceContent(dialog)
     if sprite and #sprite.slices > 0 then
         for i, slice in ipairs(sprite.slices) do
             -- Format slice info: name (x:val, y:val, widthxheight)
-            local info = string.format("%s (x:%d, y:%d, %dx%d)", 
-                slice.name, slice.bounds.x, slice.bounds.y, 
+            local info = string.format("%d. %s (x:%d, y:%d, %dx%d)", 
+                i, slice.name, slice.bounds.x, slice.bounds.y, 
                 slice.bounds.width, slice.bounds.height)
             
             dialog:label { text=info }
@@ -58,6 +58,12 @@ function spRefresh()
         sp_dialog:close()
         sp_dialog_visible = false
     end }
+    sp_dialog:separator {}
+    
+    -- Add slice count summary
+    local sprite = app.activeSprite
+    local sliceCount = (sprite and #sprite.slices) or 0
+    sp_dialog:label { id="sliceCount", text="Slices found: " .. sliceCount }
     sp_dialog:separator {}
     
     populateSliceContent(sp_dialog)
