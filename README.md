@@ -41,7 +41,7 @@ shortcut in Aseprite if you want one for the extension command.
 
 ## Development
 
-Requirements: Aseprite with extension scripting support and Python 3. The build
+Requirements: [Aseprite v1.2-beta10+](https://www.aseprite.org/) with extension scripting support, and Python 3. The build
 script uses Python's standard library and requires no third-party packages.
 
 From the repository root, run:
